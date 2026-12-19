@@ -139,6 +139,13 @@
     font-size:66px;
     line-height:1;
   }
+  .ic{
+    width:1.2em; height:1.2em;
+    vertical-align:-0.25em;
+    stroke:#000; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .symbol .ic{ width:76px; height:76px; }
+  .paytable .ic{ width:14px; height:14px; margin-right:4px; }
   .reel::before, .reel::after{
     content:"";
     position:absolute; left:0; right:0; height:8px;
@@ -287,6 +294,16 @@
 </head>
 <body>
 
+<!-- Slot symbols are drawn here instead of using emoji, so they show on computers with no emoji font (like a fresh Raspberry Pi). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-cherry" viewBox="0 0 64 64"><path d="M20 40C20 26 24 16 33 9C40 16 45 25 46 37" fill="none" stroke="#000" stroke-width="5"/><path d="M20 40C20 26 24 16 33 9C40 16 45 25 46 37" fill="none" stroke="#4c9a2a" stroke-width="2"/><path d="M33 9C41 2 52 3 59 10C50 17 40 17 33 9Z" fill="#4c9a2a"/><circle cx="19" cy="47" r="12" fill="#d0122b"/><circle cx="45" cy="45" r="12" fill="#d0122b"/><path d="M12 45Q13 40 18 39M38 43Q39 38 44 37" fill="none" stroke="#fff"/></symbol>
+  <symbol id="ic-lemon" viewBox="0 0 64 64"><path d="M5 37C7 35 8 32 10 28C16 14 36 9 49 19C52 21 56 21 59 24C60 27 57 30 57 34C54 51 32 59 17 49C13 46 8 46 5 43Z" fill="#ffd91f"/><path d="M18 28Q24 20 34 19" fill="none" stroke="#fff" stroke-width="3.5"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 64 64"><circle cx="32" cy="53" r="6" fill="#a86b00"/><circle cx="32" cy="9" r="5" fill="#f5b51b"/><path d="M32 12C18 12 16 24 15 34C14 41 11 43 7 48H57C53 43 50 41 49 34C48 24 46 12 32 12Z" fill="#f5b51b"/><path d="M23 34Q23 23 29 19" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M14 40H50" fill="none"/></symbol>
+  <symbol id="ic-seven" viewBox="0 0 64 64"><path d="M11 8H54V20C43 31 37 43 36 57H20C21 43 27 32 36 22H22V28H11Z" fill="#d0122b" stroke-width="3"/><path d="M16 13H48" fill="none" stroke="#fff"/></symbol>
+  <symbol id="ic-diamond" viewBox="0 0 64 64"><path d="M16 11H48L60 26L32 57L4 26Z" fill="#4fc3f7"/><path d="M16 11L22 26L32 11L42 26L48 11Z" fill="#c9f0ff"/><path d="M22 26L32 57L42 26Z" fill="#8fdcff"/><path d="M4 26H60" fill="none"/></symbol>
+  <symbol id="ic-grape" viewBox="0 0 64 64"><path d="M32 20V6" fill="none" stroke-width="4"/><path d="M32 15C37 5 49 4 56 10C51 19 40 21 32 15Z" fill="#4c9a2a"/><circle cx="17" cy="27" r="7.5" fill="#8e44ad"/><circle cx="14.5" cy="24.5" r="1.8" fill="#dcb6ee" stroke="none"/><circle cx="32" cy="27" r="7.5" fill="#8e44ad"/><circle cx="29.5" cy="24.5" r="1.8" fill="#dcb6ee" stroke="none"/><circle cx="47" cy="27" r="7.5" fill="#8e44ad"/><circle cx="44.5" cy="24.5" r="1.8" fill="#dcb6ee" stroke="none"/><circle cx="24.5" cy="39" r="7.5" fill="#8e44ad"/><circle cx="22.0" cy="36.5" r="1.8" fill="#dcb6ee" stroke="none"/><circle cx="39.5" cy="39" r="7.5" fill="#8e44ad"/><circle cx="37.0" cy="36.5" r="1.8" fill="#dcb6ee" stroke="none"/><circle cx="32" cy="51" r="7.5" fill="#8e44ad"/><circle cx="29.5" cy="48.5" r="1.8" fill="#dcb6ee" stroke="none"/></symbol>
+</svg>
+
 <div class="case se30" id="macCase">
   <div class="vents">
     <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -339,12 +356,12 @@
 
     <div class="paytable">
       <div class="title">PAYOUTS (× bet)</div>
-      <div><span>💎 💎 💎</span><span>50×</span></div>
-      <div><span>🔔 🔔 🔔</span><span>20×</span></div>
-      <div><span>7️⃣ 7️⃣ 7️⃣</span><span>15×</span></div>
-      <div><span>🍋 🍋 🍋</span><span>8×</span></div>
-      <div><span>🍒 🍒 🍒</span><span>5×</span></div>
-      <div><span>any 2 🍒</span><span>2×</span></div>
+      <div><span><svg class="ic"><use href="#ic-diamond"/></svg><svg class="ic"><use href="#ic-diamond"/></svg><svg class="ic"><use href="#ic-diamond"/></svg></span><span>50×</span></div>
+      <div><span><svg class="ic"><use href="#ic-bell"/></svg><svg class="ic"><use href="#ic-bell"/></svg><svg class="ic"><use href="#ic-bell"/></svg></span><span>20×</span></div>
+      <div><span><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg></span><span>15×</span></div>
+      <div><span><svg class="ic"><use href="#ic-lemon"/></svg><svg class="ic"><use href="#ic-lemon"/></svg><svg class="ic"><use href="#ic-lemon"/></svg></span><span>8×</span></div>
+      <div><span><svg class="ic"><use href="#ic-cherry"/></svg><svg class="ic"><use href="#ic-cherry"/></svg><svg class="ic"><use href="#ic-cherry"/></svg></span><span>5×</span></div>
+      <div><span>any 2 <svg class="ic"><use href="#ic-cherry"/></svg></span><span>2×</span></div>
     </div>
   </div>
 </div>
@@ -378,7 +395,8 @@
 </div>
 
 <script>
-const SYMBOLS = ["🍒","🍋","🔔","7️⃣","💎","🍇"];
+const SYMBOLS = ["cherry","lemon","bell","seven","diamond","grape"];
+const icon = name => `<svg class="ic" role="img" aria-label="${name}"><use href="#ic-${name}"/></svg>`;
 const REEL_COPIES = 8; // repeats of the symbol set per strip, for spin illusion
 const SYMBOL_H = 130;
 
@@ -491,7 +509,7 @@ function buildStrip(el){
   seq.forEach(s=>{
     const d = document.createElement('div');
     d.className = 'symbol';
-    d.textContent = s;
+    d.innerHTML = icon(s);
     el.appendChild(d);
   });
   el.style.top = '0px';
@@ -631,10 +649,10 @@ function evaluate(res){
   const [a,b,c] = res;
   if(a===b && b===c){
     const sym = SYMBOLS[a];
-    const table = {"💎":50, "🔔":20, "7️⃣":15, "🍋":8, "🍒":5, "🍇":10};
+    const table = {diamond:50, bell:20, seven:15, lemon:8, cherry:5, grape:10};
     return {mult: table[sym] || 5, kind:'triple', sym};
   }
-  const cherries = res.filter(x=>SYMBOLS[x]==="🍒").length;
+  const cherries = res.filter(x=>SYMBOLS[x]==="cherry").length;
   if(cherries===2) return {mult:2, kind:'cherry2'};
   return {mult:0, kind:'none'};
 }
@@ -669,10 +687,10 @@ async function pull(){
     const winnings = outcome.mult * bet;
     cash += winnings;
     updateStats();
-    if(outcome.kind==='triple' && (outcome.sym==="💎" || outcome.sym==="🔔")){
+    if(outcome.kind==='triple' && (outcome.sym==="diamond" || outcome.sym==="bell")){
       sfx.jackpot();
       messageEl.className = 'message jackpot';
-      messageEl.textContent = `JACKPOT! ${outcome.sym}${outcome.sym}${outcome.sym} — you win $${winnings}!`;
+      messageEl.innerHTML = `JACKPOT! ${icon(outcome.sym).repeat(3)} — you win $${winnings}!`;
     } else {
       sfx.win();
       messageEl.className = 'message';
