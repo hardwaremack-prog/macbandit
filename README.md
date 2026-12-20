@@ -11,7 +11,7 @@ A slot machine in a classic Macintosh window. Pull the handle, chase the diamond
 
 ## What's in it
 
-- Enter your name, set your bet and pull the handle
+- Enter your name, set your bet (or tap 10, 15, 20 or Max) and pull the handle
 - Payouts: three diamonds pay 50×, bells 20×, sevens 15×, plus lemons, cherries and any two cherries
 - Borrow $50 when you're low, and repay $25 at a time. Interest is charged every 5 spins at a variable rate
 - Switch the Mac model and toggle sound from the menu bar

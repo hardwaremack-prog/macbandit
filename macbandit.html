@@ -213,6 +213,11 @@
     font-weight:bold;
   }
   .betbtn:active{ background:var(--black); color:var(--white); }
+  .betlabel{ min-width:66px; text-align:center; }
+  .quickbets{ display:flex; gap:5px; margin-left:4px; }
+  .betbtn.quick{ width:auto; min-width:44px; height:34px; padding:0 6px; font-size:13px; font-weight:bold; }
+  .betbtn.quick.on{ background:var(--black); color:var(--white); }
+  .betbtn.quick.off{ opacity:.35; cursor:default; }
   .betlabel{ font-size:12px; font-weight:bold; min-width:90px; text-align:center; }
 
   .loanbox{
@@ -345,6 +350,12 @@
       <div class="betbtn" id="betDown">▼</div>
       <div class="betlabel">Bet: $<span id="betVal">5</span></div>
       <div class="betbtn" id="betUp">▲</div>
+      <div class="quickbets">
+        <div class="betbtn quick" data-bet="10">10</div>
+        <div class="betbtn quick" data-bet="15">15</div>
+        <div class="betbtn quick" data-bet="20">20</div>
+        <div class="betbtn quick" data-bet="max">Max</div>
+      </div>
     </div>
 
     <div class="message" id="message">Pull the handle to play.</div>
@@ -521,9 +532,25 @@ function buildStrip(el){
 }
 [0,1,2].forEach(i=>buildStrip(document.getElementById('strip'+i)));
 
+const MAX_BET = 25;
+const quickBets = [...document.querySelectorAll('.quick')];
+// Max is the most you can bet: $25, or all you have if that's less
+function quickBet(b){ return b.dataset.bet === 'max' ? Math.max(1, Math.min(MAX_BET, cash)) : +b.dataset.bet; }
+quickBets.forEach(b=> b.onclick = ()=>{
+  if(spinning || b.classList.contains('off')) return;
+  sfx.click();
+  bet = quickBet(b);
+  updateStats();
+});
+
 function updateStats(){
   cashVal.textContent = '$'+cash;
   betVal.textContent = bet;
+  quickBets.forEach(b=>{
+    const v = quickBet(b);
+    b.classList.toggle('on', bet === v && !(b.dataset.bet !== 'max' && v > cash));
+    b.classList.toggle('off', b.dataset.bet === 'max' ? cash < 1 : v > cash);
+  });
   playerNameEl.textContent = playerName;
   loanBalVal.textContent = '$'+Math.round(loanBalance);
   loanRateVal.textContent = loanBalance>0 ? (loanRate*100).toFixed(1)+'%' : '—';
@@ -576,7 +603,7 @@ document.getElementById('betDown').onclick = ()=>{
 document.getElementById('betUp').onclick = ()=>{
   if(spinning) return;
   sfx.click();
-  bet = Math.min(25, bet+1);
+  bet = Math.min(MAX_BET, bet+1);
   updateStats();
 };
 
