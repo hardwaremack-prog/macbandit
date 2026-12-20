@@ -12,7 +12,7 @@ A slot machine in a classic Macintosh window. Pull the handle, chase the diamond
 ## What's in it
 
 - Enter your name, set your bet (or tap 10, 15, 20 or Max) and pull the handle
-- Payouts: three diamonds pay 50×, bells 20×, sevens 15×, plus lemons, cherries and any two cherries
+- Payouts: three diamonds pay 50×, bells 20×, sevens 15×, grapes 10×, plus lemons, cherries and any two cherries
 - Bigger bets win more often: about 1 spin in 10 at $1, up to 1 in 5.5 at $25
 - Three bells or three diamonds ring the bell. Three sevens set off the bell, an alarm, confetti and a big CONGRATULATIONS!
 - Borrow $50 when you're low, and repay $25 at a time. Interest is charged every 5 spins at a variable rate
