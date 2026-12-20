@@ -811,6 +811,29 @@ nameBox.addEventListener('focus', () => {                                       
 });
 nameBox.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nameOk').click(); });
 fitScreen();
+
+// On the web: pick up a newer version by itself, when the page opens and whenever you come back to it.
+// It never interrupts a game: then it waits for the next New Game. (A downloaded copy doesn't do this.)
+let newVersion = 0;
+function getNewVersion(){
+  try { if (sessionStorage.getItem('updatedTo') === String(newVersion)) return false; sessionStorage.setItem('updatedTo', newVersion); }
+  catch (e) { return false; }
+  location.replace(location.pathname + '?' + newVersion);
+  return true;
+}
+async function checkVersion(){
+  if (!/^https?:$/.test(location.protocol) || document.hidden) return;
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), {method:'HEAD', cache:'no-store'});
+    const there = Date.parse(r.headers.get('Last-Modified')), here = Date.parse(document.lastModified);
+    if (!r.ok || !(there > here + 2000)) return;
+    newVersion = there;
+    if (!nameOverlay.classList.contains('hidden') && document.activeElement !== nameBox) getNewVersion();
+  } catch (e) {}                                    // (offline: play on)
+}
+document.addEventListener('visibilitychange', checkVersion);
+addEventListener('pageshow', checkVersion);
+document.getElementById('menuNewGame').addEventListener('click', () => { if (newVersion && !spinning) getNewVersion(); });
 </script>
 </body>
 </html>
