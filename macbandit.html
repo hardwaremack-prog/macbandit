@@ -259,6 +259,16 @@
   .message.jackpot{ color:var(--jackpot); }
 
   /* Mac-style modal dialog */
+  .progressive{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--black); color:var(--white); border:2px solid var(--black); box-shadow:inset 0 0 0 1.5px var(--black), inset 0 0 0 2.5px #ffd22e;
+    padding:8px 12px; margin-bottom:8px; font-size:12px; font-weight:bold; letter-spacing:.5px;
+  }
+  .progressive b{ font-size:24px; line-height:1; color:#ffd22e; letter-spacing:1px; font-variant-numeric:tabular-nums; }
+  .progressive.won{ animation:jackWon .3s steps(1) infinite; }
+  @keyframes jackWon{ 50%{ background:var(--jackpot); } }
+  @media (prefers-reduced-motion:reduce){ .progressive.won{ animation:none; } }
+
   /* three sevens */
   #party{ position:fixed; inset:0; z-index:20; pointer-events:none; display:flex; align-items:center; justify-content:center; }
   #party.hidden{ display:none; }
@@ -347,6 +357,7 @@
     <div id="menuAbout">About</div>
   </div>
   <div class="content">
+    <div class="progressive" id="progressive"><span>7 7 7 JACKPOT</span><b id="jackpotVal"></b></div>
     <div class="statrow"><span>Player</span><span class="val" id="playerName">—</span></div>
     <div class="statrow"><span>Cash</span><span class="val" id="cashVal">$0</span></div>
 
@@ -389,9 +400,9 @@
 
     <div class="paytable">
       <div class="title">PAYOUTS (× bet)</div>
+      <div><span><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg></span><span><b>JACKPOT</b></span></div>
       <div><span><svg class="ic"><use href="#ic-diamond"/></svg><svg class="ic"><use href="#ic-diamond"/></svg><svg class="ic"><use href="#ic-diamond"/></svg></span><span>50×</span></div>
       <div><span><svg class="ic"><use href="#ic-bell"/></svg><svg class="ic"><use href="#ic-bell"/></svg><svg class="ic"><use href="#ic-bell"/></svg></span><span>20×</span></div>
-      <div><span><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg><svg class="ic"><use href="#ic-seven"/></svg></span><span>15×</span></div>
       <div><span><svg class="ic"><use href="#ic-grape"/></svg><svg class="ic"><use href="#ic-grape"/></svg><svg class="ic"><use href="#ic-grape"/></svg></span><span>10×</span></div>
       <div><span><svg class="ic"><use href="#ic-lemon"/></svg><svg class="ic"><use href="#ic-lemon"/></svg><svg class="ic"><use href="#ic-lemon"/></svg></span><span>8×</span></div>
       <div><span><svg class="ic"><use href="#ic-cherry"/></svg><svg class="ic"><use href="#ic-cherry"/></svg><svg class="ic"><use href="#ic-cherry"/></svg></span><span>5×</span></div>
@@ -565,6 +576,29 @@ function buildStrip(el){
 }
 [0,1,2].forEach(i=>buildStrip(document.getElementById('strip'+i)));
 
+// --- The progressive jackpot: three sevens win all of it ---
+// It starts a little over $8,000, grows by every bet and by a dollar every two seconds, and is remembered on this device.
+const progressiveEl = document.getElementById('progressive'), jackpotVal = document.getElementById('jackpotVal');
+const freshJackpot = () => 8000 + Math.floor(Math.random() * 250);
+let jackpot = 0, jackpotWon = 0;                  // jackpotWon: the number just won stays up during the party
+try { jackpot = Math.floor(Number(localStorage.getItem('macbandit-jackpot'))) || 0; } catch (e) {}
+if(!(jackpot >= 8000 && jackpot < 1e9)) jackpot = freshJackpot();
+function showJackpot(){
+  jackpotVal.textContent = '$' + (jackpotWon || jackpot).toLocaleString('en-US');
+  progressiveEl.classList.toggle('won', jackpotWon > 0);
+}
+function growJackpot(n){
+  jackpot += n;
+  try { localStorage.setItem('macbandit-jackpot', jackpot); } catch (e) {}
+  showJackpot();
+}
+function winJackpot(){
+  jackpotWon = jackpot; jackpot = freshJackpot(); growJackpot(0);
+  return jackpotWon;
+}
+setInterval(()=>{ if(!document.hidden) growJackpot(1); }, 2000);
+showJackpot();
+
 const MAX_BET = 25;
 const quickBets = [...document.querySelectorAll('.quick')];
 // Max is the most you can bet: $25, or all you have if that's less
@@ -577,7 +611,7 @@ quickBets.forEach(b=> b.onclick = ()=>{
 });
 
 function updateStats(){
-  cashVal.textContent = '$'+cash;
+  cashVal.textContent = '$'+cash.toLocaleString('en-US');
   betVal.textContent = bet;
   oddsVal.textContent = `1 in ${(1/winChance(bet)).toFixed(1)}`;
   quickBets.forEach(b=>{
@@ -586,7 +620,7 @@ function updateStats(){
     b.classList.toggle('off', b.dataset.bet === 'max' ? cash < 1 : v > cash);
   });
   playerNameEl.textContent = playerName;
-  loanBalVal.textContent = '$'+Math.round(loanBalance);
+  loanBalVal.textContent = '$'+Math.round(loanBalance).toLocaleString('en-US');
   loanRateVal.textContent = loanBalance>0 ? (loanRate*100).toFixed(1)+'%' : '—';
   spinsToChargeVal.textContent = loanBalance>0 ? (CHARGE_EVERY - spinsSinceCharge)+' to go' : '—';
   repayBtn.classList.toggle('disabled', loanBalance<=0 || cash<=0);
@@ -727,10 +761,10 @@ function evaluate(res){
 const PARTY_MS = 4800;
 const partyEl = document.getElementById('party');
 let partyRun = 0;
-function endParty(){ partyRun++; partyEl.classList.add('hidden'); }
+function endParty(){ partyRun++; partyEl.classList.add('hidden'); jackpotWon = 0; showJackpot(); }
 function celebrate(winnings){
   const run = ++partyRun, cv = partyEl.querySelector('canvas'), c = cv.getContext('2d');
-  document.getElementById('partyWin').textContent = `7 7 7 — you win $${winnings}!`;
+  document.getElementById('partyWin').textContent = `7 7 7 — you win $${winnings.toLocaleString('en-US')}!`;
   partyEl.classList.add('hidden'); void partyEl.offsetWidth; partyEl.classList.remove('hidden');
   const W = cv.width = innerWidth, H = cv.height = innerHeight, rnd = (a,b)=>a+Math.random()*(b-a);
   const colors = ['#e6194b','#ffd22e','#3cb44b','#4363d8','#f58231','#b44be1','#42d4f4','#ffffff'];
@@ -758,8 +792,7 @@ function celebrate(winnings){
 
 // --- Odds ---
 // Every spin is three random symbols, which wins 21 times in 216. A bigger bet also gets a chance at a lucky spin, which
-// always wins (mostly two cherries): none at $1, up to LUCK_MAX at the top bet. At $25 that nearly doubles the wins, and the
-// machine pays back just about what goes in.
+// always wins (mostly two cherries): none at $1, up to LUCK_MAX at the top bet. At $25 that nearly doubles the wins.
 const LUCK_MAX = 0.095;
 const LUCKY = [['cherry2',70],['cherry',12],['lemon',8],['grape',4],['seven',3],['bell',2],['diamond',1]];     // out of 100
 const luck = b => LUCK_MAX * (b - 1) / (MAX_BET - 1);
@@ -785,6 +818,7 @@ async function pull(){
   spinning = true;
   sfx.lever();
   cash -= bet;
+  growJackpot(bet);
   updateStats();
   messageEl.textContent = "Spinning…";
   messageEl.className = 'message';
@@ -804,18 +838,18 @@ async function pull(){
   const outcome = evaluate(results);
   let party = false;
   if(outcome.mult > 0){
-    const winnings = outcome.mult * bet;
+    const winnings = outcome.sym==="seven" && outcome.kind==='triple' ? winJackpot() : outcome.mult * bet;
     cash += winnings;
     updateStats();
     if(outcome.kind==='triple' && ["diamond","bell","seven"].includes(outcome.sym)){
       if(outcome.sym==="seven"){ sfx.bell(36); sfx.alarm(); celebrate(winnings); party = true; }
       else { sfx.bell(); sfx.jackpot(); }
       messageEl.className = 'message jackpot';
-      messageEl.innerHTML = `JACKPOT! ${icon(outcome.sym).repeat(3)} — you win $${winnings}!`;
+      messageEl.innerHTML = `JACKPOT! ${icon(outcome.sym).repeat(3)} — you win $${winnings.toLocaleString('en-US')}!`;
     } else {
       sfx.win();
       messageEl.className = 'message';
-      messageEl.textContent = `You win $${winnings}!`;
+      messageEl.textContent = `You win $${winnings.toLocaleString('en-US')}!`;
     }
   } else {
     sfx.lose();
