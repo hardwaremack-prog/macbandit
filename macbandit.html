@@ -378,7 +378,7 @@
     <div class="dtitle"><span>New Game</span></div>
     <div class="dbody">
       Enter your name:
-      <input id="nameInput" type="text" maxlength="16" value="Player">
+      <input id="nameInput" type="text" maxlength="16" value="Player" placeholder="Player" autocomplete="off">
     </div>
     <div class="dbuttons">
       <div class="dbtn default" id="nameOk">OK</div>
@@ -802,6 +802,10 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 addEventListener('resize', fitScreen);
 nameBox.addEventListener('blur', () => setTimeout(() => { scrollTo(0, 0); fitScreen(); }, 300));
 document.getElementById('nameOk').addEventListener('click', () => nameBox.blur());             // puts the keyboard away
+nameBox.addEventListener('focus', () => {                                                      // tap it and just type
+  if (nameBox.value.trim() === 'Player') nameBox.value = '';
+  else nameBox.select();                                                                      // (a name from the last game: typing replaces it)
+});
 nameBox.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nameOk').click(); });
 fitScreen();
 </script>
