@@ -788,12 +788,21 @@ updateStats();
 
 // Fit the whole Mac on small screens (phones, small windows)
 const fitCase = document.querySelector('.case');
+const nameBox = document.getElementById('nameInput');
 function fitScreen(){
+  if (document.activeElement === nameBox && matchMedia('(pointer:coarse)').matches) return;   // the phone's keyboard is up
   fitCase.style.zoom = 1;
   const z = Math.min(1, (innerWidth - 16) / fitCase.offsetWidth, (innerHeight - 16) / fitCase.offsetHeight);
   fitCase.style.zoom = z;
+  // iPhones zoom in on a text box with letters under 16px, and stay zoomed in
+  if (matchMedia('(pointer:coarse)').matches) nameBox.style.fontSize = Math.ceil(16 / (fitCase.contains(nameBox) ? z : 1)) + 'px';
 }
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+  document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';                // (you can still pinch to zoom)
 addEventListener('resize', fitScreen);
+nameBox.addEventListener('blur', () => setTimeout(() => { scrollTo(0, 0); fitScreen(); }, 300));
+document.getElementById('nameOk').addEventListener('click', () => nameBox.blur());             // puts the keyboard away
+nameBox.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nameOk').click(); });
 fitScreen();
 </script>
 </body>
