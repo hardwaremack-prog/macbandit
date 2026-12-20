@@ -1,8 +1,10 @@
 # MacBandit
 
+### ▶ [Play it on the web](https://hardwaremack-prog.github.io/macbandit/)
+
 A slot machine in a classic Macintosh window. Pull the handle, chase the diamonds, and try not to drown in loans.
 
-![MacBandit screenshot](<MacBandit - screenshot.png>)
+[![MacBandit screenshot](<MacBandit - screenshot.png>)](https://hardwaremack-prog.github.io/macbandit/)
 
 ![Jackpot! Three diamonds](screenshots/gameplay.png)
 *Jackpot! Three diamonds*
@@ -16,7 +18,9 @@ A slot machine in a classic Macintosh window. Pull the handle, chase the diamond
 
 ## Run it
 
-Download `macbandit.html` and open it in your web browser. No install, no account, nothing to set up.
+Open **https://hardwaremack-prog.github.io/macbandit/** on a computer, tablet or phone. No install, no account, nothing to set up.
+
+To keep it, download `macbandit.html` and open it in your web browser. It works offline.
 
 ---
 Made by hardwaremack.
